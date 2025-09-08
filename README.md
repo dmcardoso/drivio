@@ -241,3 +241,51 @@ Os logs são configurados com Logback e incluem:
 - Call ID para rastreamento
 - Request/Response logging
 - Structured logging
+
+## ⚙️ CI/CD (GitHub Actions)
+
+Este repositório utiliza um pipeline de CI baseado no GitHub Actions para validar alterações a cada push e pull request para a branch main.
+
+Workflow: .github/workflows/ci.yml
+
+O que ele faz:
+- Executa em ubuntu-latest.
+- Faz checkout do código (actions/checkout@v4).
+- Prepara ambiente de build multi-arquitetura com QEMU (docker/setup-qemu-action@v3).
+- Configura Docker Buildx (docker/setup-buildx-action@v3).
+- Constrói a imagem Docker do projeto usando docker/build-push-action@v6.
+
+Gatilhos:
+- push na branch main
+- pull_request direcionado à branch main
+
+Permissões do job:
+- contents: read
+- packages: write (necessário caso futuramente façamos push para registries)
+
+Parâmetros atuais do build:
+- context: .
+- file: ./Dockerfile
+- push: false (somente build; não publica a imagem)
+- tags: drivio/api:latest
+
+Como testar localmente o mesmo build:
+- docker build -t drivio/api:latest -f Dockerfile .
+
+Como habilitar push da imagem (opcional):
+- Ajuste push: true no workflow e adicione etapas de login no registry (ex.: GitHub Container Registry) com GITHUB_TOKEN ou PAT, configurando a tag ghcr.io/<org>/<repo>:<tag>.
+
+## 🧪 Collection do Postman
+
+Uma collection do Postman está disponível para facilitar os testes da API:
+- Caminho: ./docs/drivio.postman_collection.json
+
+Como importar no Postman:
+1. Abra o Postman.
+2. Clique em Import.
+3. Selecione o arquivo acima (arraste e solte ou navegue até ./docs/drivio.postman_collection.json).
+4. Importe e ajuste o ambiente (URLs, tokens) conforme necessário.
+
+Dicas:
+- A API padrão roda em http://localhost:8080.
+- Para endpoints protegidos, obtenha um token no Keycloak (issuer: http://localhost:8081) e use o header: Authorization: Bearer <token>.
